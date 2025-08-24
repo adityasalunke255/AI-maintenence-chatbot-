@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <title>AI Maintenance Assistant - Smart Industrial Solutions</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #333;
+            --muted: #666;
+            --card: #ffffff;
+            --surface: #f8f9fa;
+            --primary1: #667eea;
+            --primary2: #764ba2;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        body.dark {
+            --bg: #0f1222;
+            --text: #e6e6f0;
+            --muted: #a7a7bd;
+            --card: #151932;
+            --surface: #0f1429;
+            --shadow: 0 12px 28px rgba(0,0,0,0.35);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Subtle animated gradient background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: -20% -20% auto auto;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle at 30% 30%, rgba(102,126,234,0.25), transparent 60%);
+            filter: blur(40px);
+            z-index: -2;
+            animation: float1 18s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            inset: auto auto -20% -20%;
+            width: 55vw;
+            height: 55vw;
+            background: radial-gradient(circle at 70% 70%, rgba(118,75,162,0.22), transparent 60%);
+            filter: blur(40px);
+            z-index: -2;
+            animation: float2 22s ease-in-out infinite alternate;
+        }
+        @keyframes float1 { from { transform: translateY(0px)} to { transform: translateY(40px)} }
+        @keyframes float2 { from { transform: translateY(0px)} to { transform: translateY(-40px)} }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            color: var(--text);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+        }
+        body.dark .navbar {
+            background: rgba(21, 25, 50, 0.7);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #667eea;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.1)" points="0,1000 1000,0 1000,1000"/></svg>');
+            background-size: cover;
+        }
+        /* Hero decorative blobs */
+        .hero .blob { position:absolute; border-radius:50%; filter: blur(30px); opacity:.4; will-change: transform; }
+        .hero .blob.b1 { width:420px; height:420px; background: radial-gradient(circle at 30% 30%, var(--p1), transparent 60%); top:10%; left:10%; }
+        .hero .blob.b2 { width:360px; height:360px; background: radial-gradient(circle at 70% 70%, var(--p2), transparent 60%); bottom:12%; right:12%; }
+        .hero .blob.b3 { width:300px; height:300px; background: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--p1) 60%, var(--p2) 40%), transparent 60%); top:20%; right:30%; opacity:.28 }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 0 2rem;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.3);
+            animation: fadeInUp 1s ease 0.6s both;
+        }
+
+        .cta-button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Sections */
+        .section {
+            padding: 5rem 0;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+            background: var(--bg);
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Home Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            text-align: center;
+            transform-style: preserve-3d;
+            will-change: transform, box-shadow;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) rotateX(2deg) rotateY(-2deg);
+            box-shadow: 0 24px 54px rgba(0,0,0,0.18);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* About Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .team-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .team-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .team-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .team-role {
+            color: #667eea;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .team-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+        /* Team bios and links */
+        .team-bio { color: var(--muted); margin: .75rem 0 1rem; font-size: .95rem; line-height: 1.5; }
+        .team-links { display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+        .team-link { display:inline-flex; align-items:center; gap:.35rem; padding:.35rem .6rem; border-radius:999px; background: rgba(0,0,0,.05); color: var(--text); text-decoration:none; font-size:.85rem; }
+        body.dark .team-link { background: rgba(255,255,255,.08); }
+        .team-link i { opacity:.9 }
+
+        .skill-tag {
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Machine Info Section */
+        .machines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .machine-card {
+            background: transparent;
+            border-radius: 18px;
+            box-shadow: none;
+            perspective: 1200px;
+            transition: transform 0.2s ease;
+        }
+
+        .machine-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(.2,.85,.25,1);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .machine-card.flipped .flip-inner { transform: rotateY(180deg); }
+
+        .flip-front, .flip-back {
+            position: relative;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            min-height: 320px;
+        }
+
+        .flip-front { background: var(--card); }
+        .flip-back {
+            background: radial-gradient(1200px 400px at 10% 0%, rgba(102,126,234,0.12), transparent), var(--card);
+            transform: rotateY(180deg);
+        }
+
+        .machine-header {
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .machine-header h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .machine-id {
+            background: rgba(255,255,255,0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .machine-body { padding: 1.5rem; background: transparent; }
+
+        .machine-specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .spec-item {
+            background: #f8f9fa;
+            padding: 0.8rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .spec-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .spec-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .machine-skills {
+            margin-top: 1rem;
+        }
+
+        .machine-skills h4 {
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        /* Ripple effect for buttons */
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        .ripple span.rp {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: rip 600ms linear;
+            background: rgba(255,255,255,0.4);
+            pointer-events: none;
+        }
+        @keyframes rip { to { transform: scale(4); opacity: 0; } }
+
+        /* Shimmer for section titles */
+        .section-title { position: relative; }
+        .section-title::after {
+            content: '';
+            position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.25) 20%, transparent 40%);
+            transform: translateX(-150%);
+            animation: shimmer 3.5s ease-in-out infinite;
+        }
+        @keyframes shimmer { 0%{transform: translateX(-150%)} 60%{transform: translateX(150%)} 100%{transform: translateX(150%)} }
+
+        /* Chat Section */
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .chat-messages {
+            height: 400px;
+            padding: 1rem;
+            overflow-y: auto;
+            background: var(--surface);
+        }
+
+        .chat-input-container {
+            padding: 1rem;
+            background: var(--card);
+            border-top: 1px solid #eee;
+        }
+
+        .chat-input-form {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #eee;
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .chat-send-btn {
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 1rem;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+            color: white;
+        }
+
+        .message.bot .message-content {
+            background: var(--card);
+            color: var(--text);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Typing indicator */
+        .typing .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin: 0 2px; background: #aaa; animation: bounce 1.2s infinite; }
+        .typing .dot:nth-child(2){ animation-delay: .2s }
+        .typing .dot:nth-child(3){ animation-delay: .4s }
+        @keyframes bounce { 0%, 80%, 100% { transform: translateY(0);} 40% { transform: translateY(-6px);} }
+
+        /* Theme toggle & back-to-top */
+        .theme-toggle { border: none; background: rgba(0,0,0,0.05); color: var(--text); padding: .6rem .8rem; border-radius: 999px; cursor: pointer; transition: all .2s; }
+        body.dark .theme-toggle { background: rgba(255,255,255,0.08); }
+        .theme-toggle:hover { transform: translateY(-2px); }
+
+        #backToTop { position: fixed; right: 20px; bottom: 20px; z-index: 999; display: none; background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%); color: #fff; border: none; border-radius: 999px; padding: .8rem 1rem; box-shadow: 0 10px 20px rgba(0,0,0,.2); cursor: pointer; }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Extra micro-animations */
+        @keyframes floaty { from { transform: translateY(0)} to { transform: translateY(-8px)} }
+        @keyframes glowPulse { 0%,100% { box-shadow: 0 0 0 rgba(102,126,234,0)} 50% { box-shadow: 0 0 24px rgba(102,126,234,.35)} }
+        @keyframes borderGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .float-anim { animation: floaty 3.5s ease-in-out infinite alternate; }
+        .pulse-glow { animation: glowPulse 3s ease-in-out infinite; }
+        .gradient-border {
+            position: relative;
+            isolation: isolate;
+        }
+        .gradient-border::after {
+            content: '';
+            position: absolute; inset: -2px;
+            border-radius: inherit;
+            background: linear-gradient(135deg, var(--p1), var(--p2), var(--p1));
+            background-size: 200% 200%;
+            animation: borderGradient 6s ease infinite;
+            z-index: -1;
+            filter: blur(8px);
+            opacity: .35;
+        }
+        /* Tilt shine */
+        .feature-card::after, .team-card::after {
+            content: '';
+            position: absolute; inset: 0; border-radius: 15px;
+            background: linear-gradient(120deg, transparent 40%, rgba(255,255,255,.18) 50%, transparent 60%);
+            transform: translateX(-120%);
+            transition: transform .6s ease;
+            pointer-events: none;
+        }
+        .feature-card:hover::after, .team-card:hover::after { transform: translateX(120%); }
+        /* Reveal utility */
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-connected {
+            background: #4CAF50;
+        }
+
+        .status-disconnected {
+            background: #f44336;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .machines-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .machine-specs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+  <link rel="stylesheet" href="assets/animations.css"/>
+  <link rel="stylesheet" href="assets/theme.css"/>
+</head>
+<body class="theme-indigo">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">AI Maintenance Bot</div>
+            <ul class="nav-menu">
+                <li><a href="website.html" class="nav-link">Home</a></li>
+                <li><a href="about.html" class="nav-link">About</a></li>
+                <li><a href="machines.html" class="nav-link">Machines</a></li>
+                <li><a href="#how" class="nav-link">How It Works</a></li>
+                <li><a href="#partners" class="nav-link">Partners</a></li>
+                <li><a href="#faq" class="nav-link">FAQ</a></li>
+                <li><a href="chat.html" class="nav-link">Chat Bot</a></li>
+                <li><a href="admin.html" class="nav-link">Admin Review</a></li>
+            </ul>
+            <div style="display:flex; gap:.5rem; align-items:center;">
+              <label style="font-size:.85rem; opacity:.9">Theme:
+                <select id="themeSelect" class="theme-select" style="margin-left:.25rem">
+                  <option value="theme-indigo">Indigo</option>
+                  <option value="theme-teal">Teal</option>
+                  <option value="theme-amber">Amber</option>
+                  <option value="theme-emerald">Emerald</option>
+                  <option value="theme-slate">Slate</option>
+                  <option value="theme-crimson">Crimson</option>
+                </select>
+              </label>
+              <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Global Status Ribbon -->
+    <div id="globalStatus" style="position:sticky; top:64px; z-index:999; background:linear-gradient(90deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1)); backdrop-filter: blur(6px); border-bottom:1px solid rgba(0,0,0,0.05);">
+        <div class="container" style="display:flex; gap:1rem; align-items:center; padding:.6rem 2rem; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:.5rem;">
+                <span id="healthDot" class="status-indicator" style="width:12px;height:12px;"></span>
+                <span id="healthText" style="font-weight:600;">Checking...</span>
+            </div>
+            <div style="opacity:.7">•</div>
+            <div>Open tickets: <b id="openTickets">0</b></div>
+            <div style="opacity:.7">•</div>
+            <div>Last sensor ts: <b id="lastSensorTs">—</b></div>
+            <div style="margin-left:auto; display:flex; gap:.5rem; align-items:center;">
+                <a href="machines.html" class="nav-link">Machines</a>
+                <a href="http://127.0.0.1:5000/health" target="_blank" class="nav-link">System status</a>
+                <a href="admin.html" class="nav-link">Admin Review</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <!-- Decorative animated blobs -->
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+        <div class="hero-content">
+            <h1>AI-Powered Maintenance Assistant</h1>
+            <p>Revolutionizing industrial maintenance with intelligent automation, real-time monitoring, and smart technician assignment</p>
+            <a href="chat.html" class="cta-button btn-theme hover-lift ripple">Try the AI Assistant</a>
+        </div>
+    </section>
+
+    <!-- Chat Section (primary, moved to 3rd section) -->
+    <section id="chat" class="section">
+        <div class="container">
+            <h2 class="section-title">AI Maintenance Assistant</h2>
+            <p style="text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 3rem;">
+                <span class="status-indicator" id="statusIndicator"></span>
+                <span id="statusText">Connecting to AI Assistant...</span>
+            </p>
+            
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h3>🤖 AI Maintenance Bot</h3>
+                    <p>Report issues, check status, or ask for help!</p>
+                    <div style="margin-top:.5rem; display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap">
+                        <label style="font-size:.9rem; color:#fff; opacity:.9">Language:
+                            <select id="langSelect" style="margin-left:.25rem; border-radius:8px; padding:.2rem .4rem">
+                                <option value="auto" selected>Auto</option>
+                                <option value="en">English</option>
+                                <option value="es">Español</option>
+                                <option value="hi">हिन्दी</option>
+                                <option value="de">Deutsch</option>
+                            </select>
+                        </label>
+                        <label style="font-size:.9rem; color:#fff; opacity:.9">Tone:
+                            <select id="toneSelect" style="margin-left:.25rem; border-radius:8px; padding:.2rem .4rem">
+                                <option value="simple" selected>Simple</option>
+                                <option value="technical">Technical</option>
+                            </select>
+                        </label>
+                        <label style="font-size:.9rem; color:#fff; opacity:.9">
+                            <input type="checkbox" id="ttsToggle" checked>
+                            Speak replies
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot">
+                        <div class="message-content">
+                            👋 Hello! I'm your AI maintenance assistant. How can I help you today?<br><br>
+                            You can:<br>
+                            • Report equipment issues<br>
+                            • Check ticket status<br>
+                            • Get maintenance data<br>
+                            • Ask for help
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <div style="display:flex; flex-direction:column; gap:.75rem">
+                        <form class="chat-input-form" id="chatForm">
+                            <button type="button" class="chat-send-btn" id="pttBtn" title="Push-to-talk" style="background:linear-gradient(135deg,#f56565,#ed8936)"><i class="fas fa-microphone"></i></button>
+                            <input type="text" id="chatInput" class="chat-input" placeholder="Type your message here..." autocomplete="off">
+                            <button type="submit" class="chat-send-btn" id="sendBtn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                        <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap">
+                            <input type="file" id="visionFile" accept="image/*,video/*" style="display:none">
+                            <button id="visionPick" class="chat-send-btn" type="button" style="background:linear-gradient(135deg,#38b2ac,#4299e1)"><i class="fas fa-image"></i> Visual triage</button>
+                            <button id="visionAnalyze" class="chat-send-btn" type="button" disabled><i class="fas fa-magic"></i> Analyze</button>
+                            <button id="arAssistBtn" class="chat-send-btn" type="button" style="background:linear-gradient(135deg,#48bb78,#4299e1)"><i class="fas fa-vr-cardboard"></i> AR Assist (beta)</button>
+                            <span id="visionFileName" style="color:var(--muted)"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section id="stats" class="section">
+        <div class="container">
+            <h2 class="section-title">Impact Metrics</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-ticket-alt"></i></div>
+                    <h3><span class="counter" data-target="12500">0</span>+ Tickets</h3>
+                    <p>Auto-processed with smart assignment</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-bullseye"></i></div>
+                    <h3><span class="counter" data-target="93">0</span>% Accuracy</h3>
+                    <p>Entity extraction on internal test set</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                    <h3><span class="counter" data-target="65">0</span>% Faster</h3>
+                    <p>Average time from report to assignment</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Home Section -->
+    <section id="home" class="section">
+        <div class="container">
+            <h2 class="section-title">How Our System Works</h2>
+            <p style="text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 3rem;">
+                Our AI Maintenance Assistant uses advanced Natural Language Understanding to automatically process maintenance requests, 
+                extract relevant information, and assign the right technician for the job.
+            </p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-robot feature-icon"></i>
+                    <h3>AI-Powered NLU</h3>
+                    <p>Advanced natural language understanding with Gemini AI and DeepSeek integration for accurate intent recognition and entity extraction from maintenance reports.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <i class="fas fa-cogs feature-icon"></i>
+                    <h3>Smart Assignment</h3>
+                    <p>Intelligent technician assignment based on skills, availability, location, and AI-analyzed issue complexity for optimal resource allocation.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <i class="fas fa-chart-line feature-icon"></i>
+                    <h3>Real-Time Analytics</h3>
+                    <p>Comprehensive analytics dashboard with query logging, confidence tracking, and performance metrics for continuous system improvement.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <i class="fas fa-mobile-alt feature-icon"></i>
+                    <h3>Multi-Platform Access</h3>
+                    <p>Responsive web interface, mobile-friendly design, and API endpoints for integration with existing maintenance management systems.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <i class="fas fa-brain feature-icon"></i>
+                    <h3>Active Learning</h3>
+                    <p>Continuous learning system that flags low-confidence queries for review and improves accuracy through user feedback and data augmentation.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt feature-icon"></i>
+                    <h3>Robust Fallbacks</h3>
+                    <p>Multi-layered AI fallback system ensures reliable operation even when primary AI services are unavailable or experiencing issues.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <!-- About Team Section -->
+    <section id="about" class="section">
+        <div class="container">
+            <h2 class="section-title">Meet Our Team</h2>
+            <p style="text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 3rem;">
+                A dedicated team of developers and engineers working together to revolutionize industrial maintenance through AI innovation.
+            </p>
+            
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-avatar">AS</div>
+                    <div class="team-name">Aditya Salunke</div>
+                    <div class="team-role">Lead Developer & AI Specialist</div>
+                    <div class="team-skills">
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">AI/ML</span>
+                        <span class="skill-tag">Flask</span>
+                        <span class="skill-tag">NLP</span>
+                    </div>
+                    <p class="team-bio">Backend • Frontend • Flask</p>
+                </div>
+                
+                <div class="team-card">
+                    <div class="team-avatar">SG</div>
+                    <div class="team-name">Sai Ghodke</div>
+                    <div class="team-role">Backend Engineer & Database Architect</div>
+                    <div class="team-skills">
+                        <span class="skill-tag">Backend</span>
+                        <span class="skill-tag">Database</span>
+                        <span class="skill-tag">API Design</span>
+                        <span class="skill-tag">DevOps</span>
+                    </div>
+                </div>
+                
+                <div class="team-card">
+                    <div class="team-avatar">PG</div>
+                    <div class="team-name">Pranav Gund</div>
+                    <div class="team-role">Frontend Developer & UI/UX Designer</div>
+                    <div class="team-skills">
+                        <span class="skill-tag">Frontend</span>
+                        <span class="skill-tag">UI/UX</span>
+                        <span class="skill-tag">JavaScript</span>
+                        <span class="skill-tag">Design</span>
+                    </div>
+                </div>
+                
+                <div class="team-card">
+                    <div class="team-avatar">SB</div>
+                    <div class="team-name">Siddharth Bhosale</div>
+                    <div class="team-role">System Analyst & Quality Assurance</div>
+                    <div class="team-skills">
+                        <span class="skill-tag">Testing</span>
+                        <span class="skill-tag">Analytics</span>
+                        <span class="skill-tag">Systems</span>
+                        <span class="skill-tag">QA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Machines Section -->
+    <section id="machines" class="section">
+        <div class="container">
+            <h2 class="section-title">Machine Information</h2>
+            <p style="text-align: center; font-size: 1.2rem; color: #666; margin-bottom: 1.5rem;">
+                Comprehensive overview of all industrial machines monitored by our AI maintenance system.
+            </p>
+            <!-- Filters & Controls -->
+            <div id="machineControls" style="display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem;">
+                <input id="searchInput" type="search" placeholder="Search by name or machine id" style="flex:1; min-width:220px; padding:.6rem .8rem; border:1px solid #e2e8f0; border-radius:10px;" aria-label="Search machines">
+                <select id="filterPlant" style="padding:.55rem .6rem; border:1px solid #e2e8f0; border-radius:10px;">
+                    <option value="">Plant: All</option>
+                    <option>Plant A</option>
+                    <option>Plant B</option>
+                </select>
+                <select id="filterLine" style="padding:.55rem .6rem; border:1px solid #e2e8f0; border-radius:10px;">
+                    <option value="">Line: All</option>
+                    <option>Line 1</option>
+                    <option>Line 2</option>
+                    <option>Line 3</option>
+                </select>
+                <select id="filterStatus" style="padding:.55rem .6rem; border:1px solid #e2e8f0; border-radius:10px;">
+                    <option value="">Status: All</option>
+                    <option value="NORMAL">NORMAL</option>
+                    <option value="WARNING">WARNING</option>
+                    <option value="CRITICAL">CRITICAL</option>
+                </select>
+                <select id="filterPriority" style="padding:.55rem .6rem; border:1px solid #e2e8f0; border-radius:10px;">
+                    <option value="">Priority: All</option>
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                </select>
+                <select id="sortBy" style="padding:.55rem .6rem; border:1px solid #e2e8f0; border-radius:10px;">
+                    <option value="name">Sort: Name</option>
+                    <option value="priority">Sort: Priority</option>
+                    <option value="status">Sort: Status</option>
+                    <option value="timestamp">Sort: Updated</option>
+                </select>
+                <div style="margin-left:auto; display:flex; gap:.5rem;">
+                    <button id="viewCards" class="chat-send-btn ripple" type="button" title="Card view"><i class="fas fa-th"></i></button>
+                    <button id="viewTable" class="chat-send-btn ripple" type="button" title="Table view"><i class="fas fa-table"></i></button>
+                    <button id="exportCsv" class="chat-send-btn ripple" type="button" title="Export CSV"><i class="fas fa-file-csv"></i></button>
+                    <button id="scanQR" class="chat-send-btn ripple" type="button" title="Scan QR"><i class="fas fa-qrcode"></i></button>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr; gap:1.25rem; align-items:start;">
+                <div>
+                    <div id="machinesSkeleton" class="machines-grid" aria-busy="true" aria-live="polite">
+                        <div class="machine-card"><div class="flip-inner"><div class="flip-front"><div class="machine-header"><h3 style="opacity:.5">Loading…</h3><span class="machine-id">&nbsp;</span></div><div class="machine-body"><div class="machine-specs"><div class="spec-item"><div class="spec-label">&nbsp;</div><div class="spec-value" style="opacity:.4">&nbsp;</div></div><div class="spec-item"><div class="spec-label">&nbsp;</div><div class="spec-value" style="opacity:.4">&nbsp;</div></div><div class="spec-item"><div class="spec-label">&nbsp;</div><div class="spec-value" style="opacity:.4">&nbsp;</div></div><div class="spec-item"><div class="spec-label">&nbsp;</div><div class="spec-value" style="opacity:.4">&nbsp;</div></div></div></div></div></div></div>
+                    <div id="machinesGrid" class="machines-grid" style="display:none"></div>
+                    <div id="machinesTableWrap" style="display:none; overflow:auto; border:1px solid #eee; border-radius:12px;">
+                        <table id="machinesTable" style="width:100%; border-collapse:collapse;">
+                            <thead style="background:#f7fafc;">
+                                <tr>
+                                    <th style="text-align:left; padding:.6rem .8rem;">Machine ID</th>
+                                    <th style="text-align:left; padding:.6rem .8rem;">Name</th>
+                                    <th style="text-align:left; padding:.6rem .8rem;">Location</th>
+                                    <th style="text-align:left; padding:.6rem .8rem;">Line</th>
+                                    <th style="text-align:left; padding:.6rem .8rem;">Status</th>
+                                    <th style="text-align:left; padding:.6rem .8rem;">Priority</th>
+                                    <th style="text-align:left; padding:.6rem .8rem;">Updated</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div id="machinesEmpty" style="display:none; text-align:center; color:var(--muted); padding:1rem;">No machines match your filters.</div>
+                </div>
+                <aside id="activityAside" aria-label="Recent activity" style="display:none;">
+                    <h3 style="margin:.25rem 0  .5rem;">Recent activity</h3>
+                    <div id="activityList" style="display:flex; flex-direction:column; gap:.5rem;"></div>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how" class="section">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-comment-dots"></i></div>
+                    <h3>1. Understand</h3>
+                    <p>NLU extracts intent and key fields from operator messages with typo tolerance.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-database"></i></div>
+                    <h3>2. Create Ticket</h3>
+                    <p>Structured ticket stored with history, attachments, and severity mapping.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-user-cog"></i></div>
+                    <h3>3. Assign Technician</h3>
+                    <p>Rule + AI scoring: skills, availability, location, and issue complexity.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                    <h3>4. Learn & Improve</h3>
+                    <p>Low-confidence cases flagged for review; analytics loop boosts accuracy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partners Marquee -->
+    <section id="partners" class="section" style="padding-top:2rem;">
+        <div class="container">
+            <h2 class="section-title">Trusted By</h2>
+            <div class="marquee" style="overflow:hidden; white-space:nowrap;">
+                <div class="marquee-inner" style="display:inline-block; animation: marquee 20s linear infinite;">
+                    <span style="margin:0 2rem; font-weight:600; opacity:.8;">PlastTech</span>
+                    <span style="margin:0 2rem; font-weight:600; opacity:.8;">ConveyCorp</span>
+                    <span style="margin:0 2rem; font-weight:600; opacity:.8;">PackPro</span>
+                    <span style="margin:0 2rem; font-weight:600; opacity:.8;">ScanTech</span>
+                    <span style="margin:0 2rem; font-weight:600; opacity:.8;">CoolCorp</span>
+                    <span style="margin:0 2rem; font-weight:600; opacity:.8;">RoboMax</span>
+                    <span style="margin:0 2rem; font-weight:600; opacity:.8;">HeatCorp</span>
+                    <span style="margin:0 2rem; font-weight:600; opacity:.8;">SortTech</span>
+                    <span style="margin:0 2rem; font-weight:600; opacity:.8;">ControlPro</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        @keyframes marquee { from { transform: translateX(0);} to { transform: translateX(-50%);} }
+    </style>
+
+    
+    
+    <!-- AR Assist overlay -->
+    <div id="arOverlay" style="position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:2000; display:none; align-items:center; justify-content:center;">
+        <div style="position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; color:#fff;">
+            <div>AR Assist (beta)</div>
+            <button id="arClose" class="theme-toggle" style="background:rgba(255,255,255,.15); color:#fff">Close</button>
+        </div>
+        <video id="arVideo" autoplay playsinline style="max-width:100%; max-height:100%;"></video>
+        <canvas id="arCanvas" style="position:absolute; inset:0; pointer-events:none;"></canvas>
+        <div id="arSteps" style="position:absolute; bottom:20px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.6); color:#fff; padding:1rem 1.25rem; border-radius:12px; max-width:90%; text-align:center"></div>
+    </div>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section">
+        <div class="container">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <div class="features-grid">
+                <div class="feature-card faq-item">
+                    <h3 class="faq-q">How accurate is the NLU?</h3>
+                    <p class="faq-a" style="display:none; color:var(--muted)">We benchmark over 90% on machine_id and problem_type across our internal test sets and improve via active learning.</p>
+                </div>
+                <div class="feature-card faq-item">
+                    <h3 class="faq-q">Can I integrate with my CMMS?</h3>
+                    <p class="faq-a" style="display:none; color:var(--muted)">Yes. The backend exposes REST endpoints and can be adapted to push to CMMS via webhooks or custom connectors.</p>
+                </div>
+                <div class="feature-card faq-item">
+                    <h3 class="faq-q">Does it work offline?</h3>
+                    <p class="faq-a" style="display:none; color:var(--muted)">Core rule-based NLU and ticketing work locally. Cloud AI features gracefully degrade with friendly fallbacks.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="section" style="padding:2rem 0; text-align:center; background: var(--surface); color: var(--muted);">
+        <div class="container">
+            <div>© <span id="year"></span> AI Maintenance Assistant · Built with ❤️ by Single Army — precision, uptime, and a dash of humor.</div>
+        </div>
+    </footer>
+
+    <button id="backToTop" title="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+    <script>
+        // Footer year
+        (function(){
+            const y = document.getElementById('year');
+            if (y) y.textContent = new Date().getFullYear();
+        })();
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Add reveal to cards inside sections (stagger)
+        document.querySelectorAll('.features-grid .feature-card, .team-grid .team-card').forEach((el, idx) => {
+            el.classList.add('reveal');
+            el.style.transitionDelay = `${(idx % 6) * 60}ms`;
+            observer.observe(el);
+        });
+
+        // Animate counters when visible
+        const counterEls = document.querySelectorAll('.counter');
+        const counterObs = new IntersectionObserver((entries, ob) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                const target = parseInt(el.getAttribute('data-target') || '0', 10);
+                const duration = 1200;
+                const start = performance.now();
+                const startVal = 0;
+                const animate = now => {
+                    const p = Math.min(1, (now - start) / duration);
+                    el.textContent = Math.floor(startVal + (target - startVal) * (1 - Math.pow(1 - p, 3)));
+                    if (p < 1) requestAnimationFrame(animate);
+                };
+                requestAnimationFrame(animate);
+                ob.unobserve(el);
+            });
+        }, { threshold: 0.6 });
+        counterEls.forEach(el => counterObs.observe(el));
+
+        // Navbar shrink and backdrop intensity on scroll
+        const navbar = document.querySelector('.navbar');
+        let lastY = 0;
+        window.addEventListener('scroll', () => {
+            const y = window.scrollY || 0;
+            navbar.style.padding = y > 10 ? '.6rem 0' : '1rem 0';
+            navbar.style.boxShadow = y > 10 ? '0 6px 24px rgba(0,0,0,.12)' : '0 2px 20px rgba(0,0,0,.08)';
+            lastY = y;
+        }, { passive: true });
+
+        // Back-to-top visibility and behavior
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            backToTop.style.display = (window.scrollY > 600) ? 'block' : 'none';
+        }, { passive: true });
+        backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // Ripple effect generator for .ripple buttons
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.ripple');
+            if (!btn) return;
+            const r = document.createElement('span');
+            r.className = 'rp';
+            const rect = btn.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            r.style.width = r.style.height = `${size}px`;
+            r.style.left = `${e.clientX - rect.left - size/2}px`;
+            r.style.top = `${e.clientY - rect.top - size/2}px`;
+            btn.appendChild(r);
+            setTimeout(() => r.remove(), 650);
+        });
+
+        // Parallax for hero content
+        const hero = document.querySelector('.hero');
+        const heroContent = document.querySelector('.hero-content');
+        if (hero && heroContent) {
+            hero.addEventListener('mousemove', (e) => {
+                const rect = hero.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                heroContent.style.transform = `translate3d(${x * 12}px, ${y * 12}px, 0)`;
+            });
+            hero.addEventListener('mouseleave', () => { heroContent.style.transform = ''; });
+        }
+
+        // Add subtle float/pulse to CTA and icons
+        document.querySelectorAll('.cta-button').forEach(el => el.classList.add('pulse-glow'));
+        document.querySelectorAll('.feature-icon').forEach((el, i) => {
+            el.classList.add('float-anim');
+            el.style.animationDelay = `${(i%5)*.25}s`;
+        });
+
+        // Enhance machine cards: gradient border + tilt + flip controls
+        const addTilt = (card) => {
+            const inner = card.querySelector('.flip-inner');
+            if (!inner) return;
+            card.addEventListener('mousemove', (e) => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - .5;
+                const y = (e.clientY - r.top) / r.height - .5;
+                inner.style.transform = `rotateY(${x*8}deg) rotateX(${ -y*8}deg)`;
+            });
+            card.addEventListener('mouseleave', () => { inner.style.transform = ''; });
+        };
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.flipBtn')) {
+                const card = e.target.closest('.machine-card');
+                if (card) card.classList.toggle('flipped');
+            }
+        });
+        document.getElementById('machinesGrid')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const card = e.target.closest('.machine-card');
+                if (card) card.classList.toggle('flipped');
+            }
+        });
+        // Apply enhancements when machines render
+        const enhanceMachines = () => {
+            document.querySelectorAll('.machine-card').forEach(card => {
+                card.classList.add('gradient-border');
+                addTilt(card);
+            });
+        };
+        // Observe machines grid for changes
+        const machinesGrid = document.getElementById('machinesGrid');
+        if (machinesGrid) {
+            const mo = new MutationObserver(() => enhanceMachines());
+            mo.observe(machinesGrid, { childList: true, subtree: true });
+        }
+
+        // Chat functionality
+        let isProcessing = false;
+        const API_BASE = 'http://127.0.0.1:5000';
+        let speakingEnabled = true;
+        let recognition = null;
+
+        function showBotTyping() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const wrap = document.createElement('div');
+            wrap.className = 'message bot typing';
+            wrap.innerHTML = '<div class="message-content"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+            messagesContainer.appendChild(wrap);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            return wrap;
+        }
+
+        function typeWriter(el, html, speed = 12) {
+            // Simple typewriter effect for bot responses (strips tags while typing, then sets full HTML)
+            el.innerHTML = '';
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            const text = temp.textContent || temp.innerText || '';
+            let i = 0;
+            const timer = setInterval(() => {
+                el.textContent = text.slice(0, i++);
+                if (i > text.length) {
+                    clearInterval(timer);
+                    el.innerHTML = html; // restore formatting
+                }
+            }, speed);
+        }
+
+        // Check backend status
+        async function checkBackendStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    document.getElementById('statusIndicator').className = 'status-indicator status-connected';
+                    document.getElementById('statusText').textContent = 'AI Assistant Online';
+                    return true;
+                }
+            } catch (error) {
+                console.error('Backend connection failed:', error);
+            }
+            
+            document.getElementById('statusIndicator').className = 'status-indicator status-disconnected';
+            document.getElementById('statusText').textContent = 'AI Assistant Offline';
+            return false;
+        }
+
+        // Load machines data
+        async function loadMachines() {
+            try {
+                const response = await fetch(`${API_BASE}/get_data`);
+                if (response.ok) {
+                    const data = await response.json();
+                    window.__ALL_MACHINES__ = data.machines || [];
+                    // Update ribbon
+                    document.getElementById('openTickets').textContent = (data.summary && data.summary.open_tickets) || 0;
+                    document.getElementById('lastSensorTs').textContent = (data.summary && data.summary.latest_sensor_timestamp) || '—';
+                    applyFiltersAndRender();
+                    // Recent activity
+                    renderActivity(data.recent_tickets || []);
+                } else {
+                    // Fallback data if backend is not available
+                    document.getElementById('machinesSkeleton').style.display = 'none';
+                    displayFallbackMachines();
+                }
+            } catch (error) {
+                console.error('Failed to load machines:', error);
+                document.getElementById('machinesSkeleton').style.display = 'none';
+                displayFallbackMachines();
+            }
+        }
+
+        function displayMachines(machines) {
+            const container = document.getElementById('machinesGrid');
+            
+            if (machines.length === 0) {
+                document.getElementById('machinesEmpty').style.display = 'block';
+                container.innerHTML = '';
+                return;
+            }
+
+            document.getElementById('machinesEmpty').style.display = 'none';
+            container.innerHTML = machines.map(machine => `
+                <div class="machine-card" tabindex="0">
+                    <div class="flip-inner">
+                    <div class="flip-front">
+                    <div class="machine-header">
+                        <h3>${machine.name || 'Unknown Machine'}</h3>
+                        <span class="machine-id">${machine.machine_id}</span>
+                    </div>
+                    <div class="machine-body">
+                        <div class="machine-specs">
+                            <div class="spec-item">
+                                <div class="spec-label">Location</div>
+                                <div class="spec-value">${machine.location}</div>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-label">Line</div>
+                                <div class="spec-value">${machine.line}</div>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-label">Priority</div>
+                                <div class="spec-value">${machine.priority}</div>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-label">Manufacturer</div>
+                                <div class="spec-value">${machine.manufacturer}</div>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-label">Status</div>
+                                <div class="spec-value">${(machine.status || 'NORMAL')}</div>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-label">Updated</div>
+                                <div class="spec-value">${(machine.timestamp || '—')}</div>
+                            </div>
+                        </div>
+                        <div class="machine-skills">
+                            <h4>Required Skills:</h4>
+                            <div class="team-skills">
+                                ${machine.skills_required.split(',').map(skill => 
+                                    `<span class="skill-tag">${skill.trim()}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:.5rem; margin-top:1rem; justify-content:flex-end">
+                            <button class="chat-send-btn ripple flipBtn" type="button" style="background:linear-gradient(135deg,#805ad5,#6b46c1)"><i class="fas fa-sync"></i> Flip</button>
+                            <button class="chat-send-btn ripple reportBtn" type="button" style="background:linear-gradient(135deg,#f56565,#ed8936)"><i class="fas fa-file-alt"></i> Report issue</button>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="flip-back">
+                        <div class="machine-header" style="background:linear-gradient(135deg,#4299e1,#3182ce)">
+                            <h3>Live Snapshot</h3>
+                            <span class="machine-id">${machine.machine_id}</span>
+                        </div>
+                        <div class="machine-body">
+                            <div class="machine-specs">
+                                <div class="spec-item"><div class="spec-label">Status</div><div class="spec-value">${(machine.status || 'NORMAL')}</div></div>
+                                <div class="spec-item"><div class="spec-label">Updated</div><div class="spec-value">${(machine.timestamp || '—')}</div></div>
+                                <div class="spec-item"><div class="spec-label">Priority</div><div class="spec-value">${machine.priority}</div></div>
+                                <div class="spec-item"><div class="spec-label">Manufacturer</div><div class="spec-value">${machine.manufacturer}</div></div>
+                            </div>
+                            <div style="margin:.5rem 0; font-size:.9rem; color:var(--muted)">Tip: use QR on the line to jump here instantly.</div>
+                            <div style="display:flex; gap:.5rem; justify-content:flex-end">
+                                <button class="chat-send-btn ripple flipBtn" type="button"><i class="fas fa-undo"></i> Back</button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('machinesSkeleton').style.display = 'none';
+            container.style.display = 'grid';
+        }
+
+        function displayFallbackMachines() {
+            const fallbackMachines = [
+                {
+                    machine_id: 'Machine-1',
+                    name: 'Injection Molder A',
+                    location: 'Plant A - Line 1',
+                    line: 'Line 1',
+                    priority: 'High',
+                    manufacturer: 'PlastTech',
+                    skills_required: 'mechanical,electrical,hydraulic'
+                },
+                {
+                    machine_id: 'Machine-2',
+                    name: 'Conveyor Belt B',
+                    location: 'Plant A - Line 1',
+                    line: 'Line 1',
+                    priority: 'Medium',
+                    manufacturer: 'ConveyCorp',
+                    skills_required: 'mechanical,electrical'
+                },
+                {
+                    machine_id: 'Machine-3',
+                    name: 'Packaging Unit C',
+                    location: 'Plant A - Line 1',
+                    line: 'Line 1',
+                    priority: 'Medium',
+                    manufacturer: 'PackPro',
+                    skills_required: 'mechanical,electrical,pneumatic'
+                }
+            ];
+            displayMachines(fallbackMachines);
+        }
+
+        // Chat message handling
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    ${content}
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Speak with TTS
+        function speak(text, lang) {
+            try {
+                if (!speakingEnabled) return;
+                if (!('speechSynthesis' in window)) return;
+                const utter = new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g,''));
+                if (lang && lang !== 'auto') utter.lang = lang;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utter);
+            } catch (e) { /* ignore */ }
+        }
+
+        // Send message
+        async function sendMessage(message) {
+            if (isProcessing || !message.trim()) return;
+            
+            addMessage(message, true);
+            isProcessing = true;
+            document.getElementById('sendBtn').classList.add('loading');
+            const typing = showBotTyping();
+            
+            try {
+                const response = await fetch(`${API_BASE}/nlu_parse`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message, lang: getSelectedLang(), tone: getSelectedTone() })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    let botResponse = data.response_message || 'I received your message but had trouble processing it.';
+
+                    // Normalize confidence if backend returns 0-1 or 0-100
+                    const conf = data.confidence !== undefined && data.confidence <= 1 ? data.confidence * 100 : (data.confidence || 0);
+
+                    // Add confidence and intent info for debugging
+                    if (data.intent) {
+                        botResponse += `<br><br><small>🎯 Intent: ${data.intent} | Confidence: ${conf.toFixed(1)}%</small>`;
+                    }
+
+                    // Add extracted info if available
+                    if (data.extracted_info && Object.keys(data.extracted_info).length > 0) {
+                        botResponse += '<br><br><small>📋 Extracted Information:</small>';
+                        for (const [key, value] of Object.entries(data.extracted_info)) {
+                            if (value) {
+                                botResponse += `<br><small>• ${key}: ${value}</small>`;
+                            }
+                        }
+                    }
+                    // Replace typing with typed message
+                    typing.remove();
+                    const messagesContainer = document.getElementById('chatMessages');
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message bot';
+                    const contentDiv = document.createElement('div');
+                    contentDiv.className = 'message-content';
+                    messageDiv.appendChild(contentDiv);
+                    messagesContainer.appendChild(messageDiv);
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    typeWriter(contentDiv, botResponse, 10);
+                    if (document.getElementById('ttsToggle').checked) {
+                        speak(botResponse, getSelectedLang());
+                    }
+                } else {
+                    typing.remove();
+                    addMessage('🚨 Sorry, I\'m having trouble connecting to the AI service right now. Please try again later.');
+                }
+            } catch (error) {
+                console.error('Chat error:', error);
+                typing.remove();
+                addMessage('🚨 Connection error. Please check if the backend is running and try again.');
+            } finally {
+                isProcessing = false;
+                document.getElementById('sendBtn').classList.remove('loading');
+            }
+        }
+
+        // Chat form submission
+        document.getElementById('chatForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                sendMessage(message);
+                input.value = '';
+            }
+        });
+
+        // Push-to-talk setup
+        function getSelectedLang(){
+            const v = document.getElementById('langSelect').value;
+            if (v === 'auto') { return (navigator.language || 'en').slice(0,2); }
+            return v;
+        }
+        function getSelectedTone(){ return document.getElementById('toneSelect').value; }
+        function setupASR(){
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return null;
+            const rec = new SR();
+            rec.lang = getSelectedLang();
+            rec.interimResults = true;
+            rec.continuous = true;
+            rec.maxAlternatives = 1;
+            rec.onresult = (e)=>{
+                let transcript = '';
+                for (let i= e.resultIndex; i< e.results.length; i++) {
+                    transcript += e.results[i][0].transcript;
+                }
+                document.getElementById('chatInput').value = transcript;
+                if (e.results[e.results.length-1].isFinal) {
+                    // Stop listening after sending, to avoid duplicates
+                    togglePTT(true);
+                    sendMessage(transcript);
+                }
+            };
+            rec.onerror = (ev)=>{
+                const btnActive = document.getElementById('pttBtn').classList.contains('loading');
+                const retryable = ev && (ev.error === 'no-speech' || ev.error === 'network');
+                if (btnActive && retryable) {
+                    try { rec.start(); } catch(_){}
+                } else {
+                    togglePTT(false);
+                }
+            };
+            rec.onend = ()=>{
+                // Chrome ends after a short phrase; if user still wants mic active, restart
+                const btnActive = document.getElementById('pttBtn').classList.contains('loading');
+                if (btnActive) {
+                    try { rec.start(); } catch(_){}
+                }
+            };
+            return rec;
+        }
+        function togglePTT(forceOff){
+            const btn = document.getElementById('pttBtn');
+            if (!recognition) recognition = setupASR();
+            if (!recognition) { alert('Speech Recognition not supported in this browser.'); return; }
+            const active = btn.classList.contains('loading');
+            if (forceOff || active) {
+                btn.classList.remove('loading');
+                btn.innerHTML = '<i class="fas fa-microphone"></i>';
+                try{ recognition.stop(); }catch(_){ }
+            } else {
+                btn.classList.add('loading');
+                btn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+                try{ recognition.lang = getSelectedLang(); recognition.start(); }catch(_){ }
+            }
+        }
+        document.getElementById('pttBtn').addEventListener('click', ()=> togglePTT());
+        document.getElementById('ttsToggle').addEventListener('change', (e)=> speakingEnabled = e.target.checked);
+
+        // Visual triage handlers
+        const visionFile = document.getElementById('visionFile');
+        document.getElementById('visionPick').addEventListener('click', ()=> visionFile.click());
+        visionFile.addEventListener('change', ()=>{
+            document.getElementById('visionFileName').textContent = visionFile.files[0] ? visionFile.files[0].name : '';
+            document.getElementById('visionAnalyze').disabled = !visionFile.files[0];
+        });
+        document.getElementById('visionAnalyze').addEventListener('click', async ()=>{
+            const file = visionFile.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async ()=>{
+                const typing = showBotTyping();
+                try {
+                    const res = await fetch(`${API_BASE}/vision/analyze`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ image_base64: reader.result, filename: file.name })
+                    });
+                    const data = await res.json();
+                    typing.remove();
+                    const parts = [];
+                    parts.push(`<b>Visual triage results</b>`);
+                    if (data.detections && data.detections.length){
+                        parts.push('Detected:');
+                        data.detections.forEach(d=> parts.push(`• ${d.label} (${Math.round((d.score||0)*100)}%)`));
+                    }
+                    if (data.annotated_image){
+                        parts.push(`<div style="margin-top:.5rem"><img src="${data.annotated_image}" alt="annotated" style="max-width:100%"></div>`);
+                    }
+                    addMessage(parts.join('<br>'));
+                } catch (e) {
+                    typing.remove();
+                    addMessage('Visual triage failed. Try again later.');
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // AR Assist (beta)
+        const arOverlay = document.getElementById('arOverlay');
+        const arVideo = document.getElementById('arVideo');
+        const arCanvas = document.getElementById('arCanvas');
+        const arCtx = arCanvas.getContext('2d');
+        async function startAR(){
+            arOverlay.style.display = 'flex';
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio:false });
+                arVideo.srcObject = stream;
+                const steps = await fetch(`${API_BASE}/webar/sop?machine_id=Machine-1`).then(r=>r.json()).catch(()=>({steps:["Align with marker","Open guard","Inspect belt tension","Tighten bolts","Test run"]}));
+                document.getElementById('arSteps').textContent = steps.steps.join(' • ');
+                function draw(){
+                    if (arVideo.videoWidth){
+                        arCanvas.width = arVideo.videoWidth; arCanvas.height = arVideo.videoHeight;
+                        arCtx.clearRect(0,0,arCanvas.width, arCanvas.height);
+                        arCtx.strokeStyle = 'rgba(102,126,234,.9)'; arCtx.lineWidth = 4;
+                        arCtx.strokeRect(arCanvas.width*0.25, arCanvas.height*0.25, arCanvas.width*0.5, arCanvas.height*0.5);
+                    }
+                    requestAnimationFrame(draw);
+                }
+                requestAnimationFrame(draw);
+            } catch (e) {
+                addMessage('AR Assist requires camera permission.');
+            }
+        }
+        document.getElementById('arAssistBtn').addEventListener('click', startAR);
+        document.getElementById('arClose').addEventListener('click', ()=>{
+            arOverlay.style.display = 'none';
+            if (arVideo.srcObject) { arVideo.srcObject.getTracks().forEach(t=>t.stop()); arVideo.srcObject = null; }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkBackendStatus();
+            loadMachines();
+            
+            // Check status periodically
+            setInterval(checkBackendStatus, 30000); // Check every 30 seconds
+
+            // Theme toggle
+            const toggle = document.getElementById('themeToggle');
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark') document.body.classList.add('dark');
+            toggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark');
+                localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+            });
+
+            // Counters
+            const counters = document.querySelectorAll('.counter');
+            const cObs = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        const el = e.target; const target = parseInt(el.getAttribute('data-target')||'0',10);
+                        let cur = 0; const inc = Math.max(1, Math.floor(target/100));
+                        const t = setInterval(()=>{ cur += inc; if (cur>=target){ cur=target; clearInterval(t);} el.textContent = cur; }, 20);
+                        cObs.unobserve(el);
+                    }
+                })
+            }, { threshold: 0.6 });
+            counters.forEach(c=>cObs.observe(c));
+
+            // FAQ accordion
+            document.querySelectorAll('.faq-item').forEach(card => {
+                const q = card.querySelector('.faq-q'); const a = card.querySelector('.faq-a');
+                q.style.cursor = 'pointer';
+                q.addEventListener('click', ()=>{
+                    const open = a.style.display === 'block';
+                    a.style.display = open ? 'none' : 'block';
+                });
+            });
+
+            // Footer year
+            const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
+
+            // Back to top
+            const btt = document.getElementById('backToTop');
+            window.addEventListener('scroll', ()=>{
+                btt.style.display = window.scrollY > 400 ? 'block' : 'none';
+            });
+            btt.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+
+            // PWA: register service worker
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(()=>{});
+            }
+            window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); window.deferredPrompt = e; });
+
+            // Live updates via SSE
+            try {
+                const es = new EventSource(`${API_BASE}/events`);
+                es.onmessage = (ev)=>{
+                    try{
+                        const data = JSON.parse(ev.data);
+                        if (data.summary){
+                            const ot = document.getElementById('openTickets');
+                            const lt = document.getElementById('lastSensorTs');
+                            if (ot) ot.textContent = data.summary.open_tickets || 0;
+                            if (lt) lt.textContent = data.summary.latest_sensor_timestamp || '—';
+                        }
+                        if (Array.isArray(data.recent_tickets)){
+                            renderActivity(data.recent_tickets);
+                        }
+                        const hd = document.getElementById('healthDot');
+                        const ht = document.getElementById('healthText');
+                        if (hd) hd.className = `status-indicator ${data.healthy?'status-connected':'status-disconnected'}`;
+                        if (ht) ht.textContent = data.healthy ? 'Healthy' : 'Degraded';
+                    }catch(_){ }
+                };
+                es.onerror = ()=>{};
+            } catch(_){ }
+
+            // Delegate: flip interactions and ripple effect
+            document.body.addEventListener('click', (ev)=>{
+                const btn = ev.target.closest('.ripple');
+                if (btn){
+                    const r = document.createElement('span');
+                    r.className = 'rp';
+                    const rect = btn.getBoundingClientRect();
+                    r.style.width = r.style.height = Math.max(rect.width, rect.height) + 'px';
+                    r.style.left = (ev.clientX - rect.left - rect.width/2) + 'px';
+                    r.style.top = (ev.clientY - rect.top - rect.height/2) + 'px';
+                    btn.appendChild(r);
+                    setTimeout(()=> r.remove(), 600);
+                }
+                if (ev.target.closest('.flipBtn')){
+                    const card = ev.target.closest('.machine-card');
+                    if (card){ card.classList.toggle('flipped'); }
+                }
+                if (ev.target.closest('.reportBtn')){
+                    const card = ev.target.closest('.machine-card');
+                    const id = card?.querySelector('.machine-id')?.textContent || '';
+                    const prefill = `Report issue for ${id}: `;
+                    const input = document.getElementById('chatInput');
+                    if (input){ input.value = prefill; input.focus(); }
+                    document.getElementById('chat').scrollIntoView({behavior:'smooth'});
+                }
+            });
+
+            // Controls: filters / view toggles / export / scan
+            const deb = (fn, ms=300)=>{ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); } };
+            document.getElementById('searchInput')?.addEventListener('input', deb(applyFiltersAndRender));
+            document.getElementById('filterPlant')?.addEventListener('change', applyFiltersAndRender);
+            document.getElementById('filterLine')?.addEventListener('change', applyFiltersAndRender);
+            document.getElementById('filterStatus')?.addEventListener('change', applyFiltersAndRender);
+            document.getElementById('filterPriority')?.addEventListener('change', applyFiltersAndRender);
+            document.getElementById('sortBy')?.addEventListener('change', applyFiltersAndRender);
+            document.getElementById('viewCards')?.addEventListener('click', ()=>{
+                document.getElementById('machinesGrid').style.display='grid';
+                document.getElementById('machinesTableWrap').style.display='none';
+            });
+            document.getElementById('viewTable')?.addEventListener('click', ()=>{
+                document.getElementById('machinesGrid').style.display='none';
+                document.getElementById('machinesTableWrap').style.display='block';
+                renderTable(window.__FILTERED_MACHINES__||[]);
+            });
+            document.getElementById('exportCsv')?.addEventListener('click', ()=>{
+                const rows = window.__FILTERED_MACHINES__ || [];
+                const header = ['machine_id','name','location','line','status','priority','timestamp'];
+                const csv = [header.join(',')].concat(rows.map(r=> header.map(h=>`"${(r[h]||'').toString().replace(/"/g,'""')}"`).join(','))).join('\n');
+                const blob = new Blob([csv], {type:'text/csv'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href=url; a.download='machines.csv'; a.click(); URL.revokeObjectURL(url);
+            });
+            document.getElementById('scanQR')?.addEventListener('click', async ()=>{
+                try{
+                    const stream = await navigator.mediaDevices.getUserMedia({video:true});
+                    // Minimal placeholder: stop immediately and notify (full QR decoding would use jsQR/quagga)
+                    stream.getTracks().forEach(t=>t.stop());
+                    alert('QR scanner placeholder. Integrate jsQR to decode and jump to a machine.');
+                }catch(e){ alert('Camera permission denied.'); }
+            });
+        });
+
+        function applyFiltersAndRender(){
+            const all = window.__ALL_MACHINES__ || [];
+            const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const plant = document.getElementById('filterPlant')?.value || '';
+            const line = document.getElementById('filterLine')?.value || '';
+            const status = document.getElementById('filterStatus')?.value || '';
+            const priority = document.getElementById('filterPriority')?.value || '';
+            const sortBy = document.getElementById('sortBy')?.value || 'name';
+            let filtered = all.filter(m=>{
+                const okQ = !q || (m.name||'').toLowerCase().includes(q) || (m.machine_id||'').toLowerCase().includes(q);
+                const okPlant = !plant || (m.location||'').startsWith(plant);
+                const okLine = !line || (m.line||'')===line;
+                const okStatus = !status || (m.status||'')===status;
+                const okPr = !priority || (m.priority||'')===priority;
+                return okQ && okPlant && okLine && okStatus && okPr;
+            });
+            filtered.sort((a,b)=>{
+                if (sortBy==='timestamp') return String(b.timestamp||'').localeCompare(String(a.timestamp||''));
+                if (sortBy==='priority') return String(a.priority||'').localeCompare(String(b.priority||''));
+                if (sortBy==='status') return String(a.status||'').localeCompare(String(b.status||''));
+                return String(a.name||'').localeCompare(String(b.name||''));
+            });
+            window.__FILTERED_MACHINES__ = filtered;
+            displayMachines(filtered);
+        }
+
+        function renderTable(rows){
+            const tbody = document.querySelector('#machinesTable tbody');
+            tbody.innerHTML = rows.map(r=>`<tr>
+                <td style="padding:.5rem .8rem; border-top:1px solid #eee">${r.machine_id}</td>
+                <td style="padding:.5rem .8rem; border-top:1px solid #eee">${r.name||''}</td>
+                <td style="padding:.5rem .8rem; border-top:1px solid #eee">${r.location||''}</td>
+                <td style="padding:.5rem .8rem; border-top:1px solid #eee">${r.line||''}</td>
+                <td style="padding:.5rem .8rem; border-top:1px solid #eee">${r.status||''}</td>
+                <td style="padding:.5rem .8rem; border-top:1px solid #eee">${r.priority||''}</td>
+                <td style="padding:.5rem .8rem; border-top:1px solid #eee">${r.timestamp||''}</td>
+            </tr>`).join('');
+        }
+
+        function renderActivity(tickets){
+            const aside = document.getElementById('activityAside');
+            const list = document.getElementById('activityList');
+            if (!tickets || tickets.length===0){ aside.style.display='none'; return; }
+            aside.style.display='block';
+            list.innerHTML = tickets.slice(0,8).map(t=>`<div style="display:flex; gap:.5rem; align-items:center; font-size:.9rem;">
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#667eea"></span>
+                <span><b>${t.ticket_id}</b> • ${t.machine_id} • ${t.problem_type} • <span style="opacity:.7">${t.status}</span></span>
+            </div>`).join('');
+        }
+    </script>
+  <script src="assets/ui.js" defer></script>
+    <script>
+      // Subtle parallax for hero blobs
+      (function(){
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(reduce) return; // respect reduced motion
+        const blobs = Array.from(document.querySelectorAll('.hero .blob'));
+        if(!blobs.length) return;
+        const lerp = (a,b,t)=>a+(b-a)*t;
+        let tx=0, ty=0, dx=0, dy=0;
+        function onMove(e){
+          const w = window.innerWidth || 1, h = window.innerHeight || 1;
+          const nx = (e.clientX / w - 0.5) * 40; // px offset range
+          const ny = (e.clientY / h - 0.5) * 40;
+          tx = nx; ty = ny;
+        }
+        function frame(){
+          dx = lerp(dx, tx, 0.06);
+          dy = lerp(dy, ty, 0.06);
+          blobs.forEach((b,i)=>{
+            const factor = (i+1)*0.4; // differing depth
+            b.style.transform = `translate3d(${dx*factor}px, ${dy*factor}px, 0)`;
+          });
+          requestAnimationFrame(frame);
+        }
+        window.addEventListener('mousemove', onMove, { passive: true });
+        requestAnimationFrame(frame);
+      })();
+    </script>
+</body>
+</html>

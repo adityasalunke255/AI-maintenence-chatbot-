@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Active Learning Review</title>
+  <link rel="stylesheet" href="assets/animations.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    body { font-family: Inter, Arial, sans-serif; margin: 0; background: #0b1220; color: #e6edf3; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.08); }
+    .title { font-weight:700; font-size:18px; }
+    .controls { display:flex; gap:8px; align-items:center; }
+    .controls input, .controls select, .controls button { background:#111a2b; color:#e6edf3; border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:8px 10px; }
+    main { padding: 16px 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; font-size: 13px; }
+    th { text-align: left; color: #a6b3c4; position: sticky; top: 0; background: #0b1220; }
+    .rowcard { background: #0e1a2f; border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 12px; margin: 10px 0; }
+    .badge { display:inline-block; padding:2px 6px; border-radius:6px; font-size:11px; border:1px solid rgba(255,255,255,0.16); }
+    .ok { color:#25d366; }
+    .warn { color:#ffb020; }
+    .muted { color:#93a1b5; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .label-form { display:grid; grid-template-columns: repeat(5, 1fr) 120px; gap:8px; margin-top:8px; }
+    .label-form input, .label-form select { width: 100%; box-sizing: border-box; }
+    .footer { margin-top: 24px; color: #93a1b5; font-size: 12px; }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .label-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="theme-indigo">
+  <header>
+    <div class="title">Active Learning Review</div>
+    <div class="controls">
+      <label class="muted">Theme</label>
+      <select id="themeSelect" class="theme-select">
+        <option value="theme-indigo">Indigo</option>
+        <option value="theme-teal">Teal</option>
+        <option value="theme-amber">Amber</option>
+        <option value="theme-emerald">Emerald</option>
+        <option value="theme-slate">Slate</option>
+        <option value="theme-crimson">Crimson</option>
+      </select>
+      <label class="muted">Min conf</label>
+      <input id="minConf" type="number" step="0.01" min="0" max="1" value="0.6" />
+      <label class="muted">Limit</label>
+      <input id="limit" type="number" min="1" value="100" />
+      <button id="refreshBtn">Refresh</button>
+      <a href="website.html" class="badge">Back</a>
+    </div>
+  </header>
+  <main>
+    <div id="status" class="muted">Loading…</div>
+    <div id="list"></div>
+    <div class="footer">Tip: Label intent and any entities you know. Submitting also attempts an online update of the local intent gate.</div>
+  </main>
+  <script src="assets/ui.js" defer></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

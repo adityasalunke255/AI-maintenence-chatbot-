@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Machines — AI Maintenance</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="assets/animations.css"/>
+  <link rel="stylesheet" href="assets/theme.css"/>
+  <style>
+    body{margin:0;font-family:Segoe UI,system-ui,-apple-system,Roboto,sans-serif;background:#0f1222;color:#e6e6f0}
+    .nav{position:sticky;top:0;display:flex;gap:1rem;align-items:center;justify-content:space-between;background:rgba(21,25,50,.7);backdrop-filter:blur(10px);padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.05)}
+    .brand{font-weight:800;letter-spacing:.3px;background:linear-gradient(135deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .nav a{color:#e6e6f0;text-decoration:none;opacity:.9}
+    .container{max-width:1200px;margin:36px auto;padding:0 16px}
+    .title{font-size:2rem;margin:8px 0;background:linear-gradient(135deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
+    .card{background:#151932;border:1px solid rgba(255,255,255,.06);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden;transition:transform .2s ease}
+    .card:hover{transform:translateY(-4px)}
+    .hdr{padding:14px 16px;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;display:flex;justify-content:space-between;align-items:center}
+    .body{padding:12px 16px}
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.1);font-size:.8rem}
+    .muted{opacity:.8}
+    .pulse{width:10px;height:10px;border-radius:50%;background:#4caf50;box-shadow:0 0 0 0 rgba(76,175,80,.7);animation:pulse 2s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(76,175,80,.7)}70%{box-shadow:0 0 0 10px rgba(76,175,80,0)}100%{box-shadow:0 0 0 0 rgba(76,175,80,0)}}
+    .skeleton{background:linear-gradient(90deg,#141a33 25%,#1a2040 37%,#141a33 63%);background-size:400% 100%;animation:skeleton 1.4s ease infinite;height:120px;border-radius:12px}
+    @keyframes skeleton{0%{background-position:100% 50%}100%{background-position:0 50%}}
+  </style>
+</head>
+<body class="theme-indigo">
+  <div class="nav">
+    <div class="brand">AI Maintenance Bot</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a href="website.html">Home</a> ·
+      <a href="chat.html">Chat</a> ·
+      <a href="tickets.html">Tickets</a> ·
+      <a href="analytics.html">Analytics</a>
+      <label style="font-size:.85rem; opacity:.9">Theme:
+        <select id="themeSelect" class="theme-select" style="margin-left:.25rem">
+          <option value="theme-indigo">Indigo</option>
+          <option value="theme-teal">Teal</option>
+          <option value="theme-amber">Amber</option>
+          <option value="theme-emerald">Emerald</option>
+          <option value="theme-slate">Slate</option>
+          <option value="theme-crimson">Crimson</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="container reveal">
+    <div class="title animate-gradient" style="-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Machines Overview</div>
+    <div id="status" class="muted">Loading machines and system snapshot…</div>
+    <div id="grid" class="grid">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+  </div>
+  <script src="assets/ui.js" defer></script>
+  <script>
+    // Shared UI handled by assets/ui.js
+    async function load(){
+      try{
+        const res = await fetch('http://127.0.0.1:5000/get_data');
+        const data = await res.json();
+        const machines = data.machines || [];
+        const open = data.summary?.open_tickets ?? 0;
+        const latest = data.summary?.latest_sensor_timestamp ?? '—';
+        document.getElementById('status').innerHTML = `System healthy • Open tickets: <b>${open}</b> • Last sensor: <b>${latest}</b>`;
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        if(!machines.length){ grid.innerHTML = '<div class="muted">No machines found. Connect your CSV data to populate this view.</div>'; return; }
+        machines.slice(0,24).forEach((m,idx)=>{
+          const el = document.createElement('div');
+          el.className='card reveal hover-lift hover-tilt';
+          el.style.transitionDelay = `${(idx%8)*50}ms`;
+          el.innerHTML = `
+            <div class="hdr"><div>${m.machine_id||'Machine'}</div><div class="pulse" title="online"></div></div>
+            <div class="body">
+              <div class="muted">${m.name||m.model||'Industrial Asset'}</div>
+              <div style="margin-top:8px">Location: <span class="tag">${m.location||'—'}</span></div>
+              <div style="margin-top:6px">Manufacturer: <b>${m.manufacturer||'—'}</b></div>
+              <div style="margin-top:6px">Skills: <span class="muted">${(m.skills_required||'—')}</span></div>
+            </div>`;
+          grid.appendChild(el);
+          // reveal handled globally (assets/ui.js observes .reveal)
+        });
+      }catch(e){
+        document.getElementById('status').textContent = 'Failed to load machines.';
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

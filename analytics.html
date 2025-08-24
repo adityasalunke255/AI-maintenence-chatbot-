@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics — AI Maintenance</title>
+  <style>
+    body{margin:0;font-family:Segoe UI,system-ui,-apple-system,Roboto,sans-serif;background:#0f1222;color:#e6e6f0}
+    .nav{position:sticky;top:0;display:flex;gap:1rem;align-items:center;justify-content:space-between;background:rgba(21,25,50,.7);backdrop-filter:blur(10px);padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.05)}
+    .brand{font-weight:800;letter-spacing:.3px;background:linear-gradient(135deg,#8ea2ff,#b58cff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav a{color:#e6e6f0;text-decoration:none;opacity:.9}
+    .container{max-width:1000px;margin:36px auto;padding:0 16px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .card{background:#151932;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px}
+    .title{font-size:1.1rem;margin-bottom:6px}
+    .num{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#8ea2ff,#b58cff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  </style>
+  <link rel="stylesheet" href="assets/animations.css"/>
+  <link rel="stylesheet" href="assets/theme.css"/>
+</head>
+<body class="theme-indigo">
+  <div class="nav">
+    <div class="brand">AI Maintenance Bot</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a href="website.html">Home</a> ·
+      <a href="chat.html">Chat</a> ·
+      <a href="machines.html">Machines</a> ·
+      <a href="tickets.html">Tickets</a>
+      <label style="font-size:.85rem; opacity:.9">Theme:
+        <select id="themeSelect" class="theme-select" style="margin-left:.25rem">
+          <option value="theme-indigo">Indigo</option>
+          <option value="theme-teal">Teal</option>
+          <option value="theme-amber">Amber</option>
+          <option value="theme-emerald">Emerald</option>
+          <option value="theme-slate">Slate</option>
+          <option value="theme-crimson">Crimson</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="container reveal">
+    <h2>Analytics</h2>
+    <div id="meta" style="opacity:.85">Loading…</div>
+    <div class="cards" id="cards"></div>
+    <div style="margin-top:18px; display:grid; grid-template-columns:1fr; gap:14px">
+      <div class="card">
+        <div class="title">Review volume (last 14 days)</div>
+        <canvas id="chartReview" height="110"></canvas>
+      </div>
+      <div class="card">
+        <div class="title">Accuracy trend (proxy)</div>
+        <canvas id="chartAccuracy" height="110"></canvas>
+      </div>
+      <div class="card">
+        <div class="title">Calibration (reliability)</div>
+        <canvas id="chartCalibration" height="110"></canvas>
+      </div>
+    </div>
+  </div>
+  <script src="assets/ui.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    // Shared UI handled by assets/ui.js
+    async function load(){
+      try{
+        const res = await fetch('http://127.0.0.1:5000/analytics_dashboard');
+        const d = await res.json();
+        document.getElementById('meta').textContent = 'Active logs captured. Rendered from backend analytics.';
+        const cards = document.getElementById('cards');
+        function card(title, val){
+          const el=document.createElement('div'); el.className='card reveal';
+          el.innerHTML=`<div class="title">${title}</div><div class="num" data-target="${val}">0</div>`; cards.appendChild(el);
+        }
+        card('Tickets (total)', d.tickets.total||0);
+        card('Tickets (open)', d.tickets.open||0);
+        card('Tickets (closed)', d.tickets.closed||0);
+        card('Queries (total)', d.queries.total||0);
+        card('Queries needing review', d.queries.needing_review||0);
+        card('Gate hit-rate', ((d.queries.gate_hit_rate||0)*100).toFixed(1)+'%');
+        card('Avg confidence', (d.queries.avg_confidence||0).toFixed(2));
+        if(d.self_train){
+          card('Self-train today', d.self_train.today_count||0);
+          card('Self-train total events', d.self_train.total_events||0);
+        }
+
+        // Charts
+        const ctxR = document.getElementById('chartReview');
+        const labelsR = (d.review_volume||[]).map(x=>x.date);
+        const dataR = (d.review_volume||[]).map(x=>x.count||0);
+        new Chart(ctxR,{type:'bar',data:{labels:labelsR,datasets:[{label:'Needs review',data:dataR,backgroundColor:'rgba(142,162,255,.5)',borderColor:'#8ea2ff'}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}});
+
+        const ctxA = document.getElementById('chartAccuracy');
+        const labelsA = (d.accuracy_trend||[]).map(x=>x.date);
+        const dataA = (d.accuracy_trend||[]).map(x=>x.accuracy==null?null:Math.round((x.accuracy||0)*1000)/1000);
+        new Chart(ctxA,{type:'line',data:{labels:labelsA,datasets:[{label:'Accuracy',data:dataA,fill:false,borderColor:'#b58cff',tension:.2}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:1}}});
+
+        const ctxC = document.getElementById('chartCalibration');
+        const labelsC = (d.calibration||[]).map(x=>x.bin);
+        const accC = (d.calibration||[]).map(x=>x.accuracy==null?null:Math.round((x.accuracy||0)*1000)/1000);
+        const confC = (d.calibration||[]).map(x=>x.avg_confidence==null?null:Math.round((x.avg_confidence||0)*1000)/1000);
+        new Chart(ctxC,{type:'bar',data:{labels:labelsC,datasets:[
+          {label:'Accuracy',data:accC,backgroundColor:'rgba(181,140,255,.5)',borderColor:'#b58cff'},
+          {label:'Avg confidence',data:confC,backgroundColor:'rgba(102,126,234,.35)',borderColor:'#8ea2ff'}
+        ]},options:{scales:{y:{beginAtZero:true,max:1}},plugins:{legend:{position:'bottom'}}}});
+        // Count-up handled by assets/ui.js
+      }catch(e){ document.getElementById('meta').textContent='Failed to load analytics'; }
+    }
+    load();
+  </script>
+</body>
+</html>

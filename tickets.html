@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tickets — AI Maintenance</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="assets/animations.css"/>
+  <link rel="stylesheet" href="assets/theme.css"/>
+  <style>
+    body{margin:0;font-family:Segoe UI,system-ui,-apple-system,Roboto,sans-serif;background:#0f1222;color:#e6e6f0}
+    .nav{position:sticky;top:0;display:flex;gap:1rem;align-items:center;justify-content:space-between;background:rgba(21,25,50,.7);backdrop-filter:blur(10px);padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.05)}
+    .brand{font-weight:800;letter-spacing:.3px;background:linear-gradient(135deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .nav a{color:#e6e6f0;text-decoration:none;opacity:.9}
+    .container{max-width:1000px;margin:36px auto;padding:0 16px}
+    table{width:100%;border-collapse:collapse;background:#151932;border-radius:12px;overflow:hidden}
+    th,td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
+    th{background:linear-gradient(135deg,var(--p1),var(--p2));text-align:left}
+    .tag{padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1)}
+  </style>
+</head>
+<body class="theme-indigo">
+  <div class="nav">
+    <div class="brand">AI Maintenance Bot</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a href="website.html">Home</a> ·
+      <a href="chat.html">Chat</a> ·
+      <a href="machines.html">Machines</a> ·
+      <a href="analytics.html">Analytics</a>
+      <label style="font-size:.85rem; opacity:.9">Theme:
+        <select id="themeSelect" class="theme-select" style="margin-left:.25rem">
+          <option value="theme-indigo">Indigo</option>
+          <option value="theme-teal">Teal</option>
+          <option value="theme-amber">Amber</option>
+          <option value="theme-emerald">Emerald</option>
+          <option value="theme-slate">Slate</option>
+          <option value="theme-crimson">Crimson</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="container reveal">
+    <h2>Recent Tickets</h2>
+    <div id="info" style="opacity:.85">Loading tickets…</div>
+    <div style="overflow:auto">
+      <table id="tbl">
+        <thead>
+          <tr><th>Ticket</th><th>Machine</th><th>Problem</th><th>Severity</th><th>Priority</th><th>Status</th><th>Assigned</th><th>Reported</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="assets/ui.js" defer></script>
+  <script>
+    // Shared UI handled by assets/ui.js
+    async function load(){
+      try{
+        const res = await fetch('http://127.0.0.1:5000/get_data');
+        const data = await res.json();
+        const rows = data.recent_tickets||[];
+        const tb = document.querySelector('#tbl tbody');
+        tb.innerHTML='';
+        if(!rows.length){
+          document.getElementById('info').textContent='No tickets yet.';return;
+        }
+        document.getElementById('info').textContent = `Loaded ${rows.length} tickets`;
+        rows.forEach((t,idx)=>{
+          const tr = document.createElement('tr');
+          tr.className='reveal hover-lift';
+          tr.style.transitionDelay = `${(idx%12)*30}ms`;
+          tr.innerHTML = `<td>${t.ticket_id}</td><td>${t.machine_id}</td><td>${t.problem_type}</td><td><span class="tag">${t.severity}</span></td><td>${t.priority||'—'}</td><td>${t.status}</td><td>${t.assigned_to||'—'}</td><td>${t.timestamp}</td>`;
+          tb.appendChild(tr);
+          // Reveal dynamically inserted rows
+          setTimeout(()=>tr.classList.add('visible'), 20 + (idx%12)*30);
+        });
+      }catch(e){ document.getElementById('info').textContent='Failed to load tickets'; }
+    }
+    load();
+  </script>
+</body>
+</html>
